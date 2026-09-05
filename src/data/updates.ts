@@ -27,6 +27,6 @@ export const updates = [
     date: "2026-07-10",
     tag: "Research",
     href: "research",
-    text: "建立 Research 页面，用于记录 ADCY7 和肿瘤免疫方向。",
+    text: "建立 Research 页面，用于整理免疫相关的阅读笔记与研究思考。",
   },
 ];

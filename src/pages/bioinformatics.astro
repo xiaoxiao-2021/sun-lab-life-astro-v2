@@ -1,17 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { withBase } from "../utils/urls";
 import { getCollection } from "astro:content";
-
-const base = import.meta.env.BASE_URL;
-
-function normalizeBase(basePath: string) {
-  return basePath.endsWith("/") ? basePath : `${basePath}/`;
-}
-
-function withBase(path: string) {
-  const cleanBase = normalizeBase(base);
-  return `${cleanBase}${path.replace(/^\/+/, "")}/`;
-}
 
 const notes = await getCollection("bioinformatics", ({ data }) => {
   return data.draft !== true;
@@ -39,7 +29,7 @@ const categories = [...new Set(sortedNotes.map((note) => note.data.category))];
   <section class="bio-category-section">
     <div class="section-heading">
       <p>Categories</p>
-      <h2>Workflow Map</h2>
+      <h2>流程分类</h2>
     </div>
 
     <div class="bio-category-grid">
@@ -48,7 +38,7 @@ const categories = [...new Set(sortedNotes.map((note) => note.data.category))];
           <span>{category}</span>
           <strong>
             {sortedNotes.filter((note) => note.data.category === category).length}
-            notes
+            篇笔记
           </strong>
         </div>
       ))}
@@ -58,7 +48,7 @@ const categories = [...new Set(sortedNotes.map((note) => note.data.category))];
   <section class="bio-notes-section">
     <div class="section-heading">
       <p>Notes</p>
-      <h2>Latest Bioinformatics Notes</h2>
+      <h2>生信笔记</h2>
     </div>
 
     <div class="bio-note-list">

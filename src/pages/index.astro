@@ -1,12 +1,15 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import HeroSection from "../components/HeroSection.astro";
+import DeskPanel from "../components/DeskPanel.astro";
 import PathGrid from "../components/PathGrid.astro";
 import RecentUpdates from "../components/RecentUpdates.astro";
 ---
-
 <BaseLayout title="Sun's Lab & Life">
-  <HeroSection />
-  <PathGrid />
+  <div class="home-grid">
+    <HeroSection />
+    <DeskPanel />
+    <PathGrid />
+  </div>
   <RecentUpdates />
 </BaseLayout>

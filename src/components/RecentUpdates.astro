@@ -1,18 +1,14 @@
 ---
+import { withBase } from "../utils/urls";
+
 import { updates } from "../data/updates";
 
-const base = import.meta.env.BASE_URL;
-
-function withBase(path: string) {
-  if (!path) return base;
-  return `${base}${path.replace(/^\/+/, "")}/`;
-}
 ---
 
 <section class="updates-section">
   <div class="section-heading">
     <p>Recent Notes</p>
-    <h2>What Changed Recently</h2>
+    <h2>最近的小进展</h2>
   </div>
 
   <div class="updates-card timeline-card">

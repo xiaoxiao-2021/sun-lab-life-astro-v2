@@ -41,10 +41,10 @@ const tocHeadings = headings.filter((heading) => {
 
       {tocHeadings.length > 0 && (
         <aside class="note-toc">
-          <div class="note-toc-card">
-            <p class="note-toc-title">目录</p>
+          <details class="note-toc-card" open>
+            <summary class="note-toc-title">文章目录 <span>展开 / 收起</span></summary>
 
-            <nav>
+            <nav aria-label="文章目录">
               {tocHeadings.map((heading) => (
                 <a
                   href={`#${heading.slug}`}
@@ -54,13 +54,29 @@ const tocHeadings = headings.filter((heading) => {
                 </a>
               ))}
             </nav>
-          </div>
+          </details>
         </aside>
       )}
     </div>
   </article>
 
   <script>
+    const toc = document.querySelector<HTMLDetailsElement>(".note-toc-card");
+    const compact = window.matchMedia("(max-width: 1100px)");
+    const syncToc = () => { if (toc) toc.open = !compact.matches; };
+    syncToc();
+    compact.addEventListener("change", syncToc);
+
+    // Give wide tables their own keyboard-accessible scroll area.
+    document.querySelectorAll(".note-content table").forEach((table, index) => {
+      const wrapper = document.createElement("div");
+      wrapper.className = "table-scroll";
+      wrapper.tabIndex = 0;
+      wrapper.setAttribute("role", "region");
+      wrapper.setAttribute("aria-label", `表格 ${index + 1}，可左右滚动`);
+      table.before(wrapper);
+      wrapper.append(table);
+    });
     const tocLinks = Array.from(document.querySelectorAll(".note-toc a"));
 
     const headings = tocLinks
@@ -71,7 +87,7 @@ const tocHeadings = headings.filter((heading) => {
 
         return document.getElementById(id);
       })
-      .filter(Boolean);
+      .filter((heading): heading is HTMLElement => heading !== null);
 
     function updateActiveToc() {
       if (!headings.length) return;
@@ -97,12 +113,8 @@ const tocHeadings = headings.filter((heading) => {
 
         link.classList.toggle("active", isActive);
 
-        if (isActive) {
-          link.scrollIntoView({
-            block: "nearest",
-            behavior: "smooth",
-          });
-        }
+        if (isActive) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
       });
     }
 

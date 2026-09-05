@@ -1,18 +1,18 @@
 export const focusItems = [
   {
-    label: "Research",
-    value: "ADCY7 · Tumor Immunity",
+    label: "科研",
+    value: "巨噬细胞 · 免疫微环境",
   },
   {
-    label: "Bioinformatics",
+    label: "生信",
     value: "ssGSEA · Spearman Workflow",
   },
   {
-    label: "Learning",
+    label: "学习",
     value: "Astro 2.0 · Japanese",
   },
   {
-    label: "Life",
+    label: "生活",
     value: "Building my own rhythm",
   },
 ];

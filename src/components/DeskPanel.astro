@@ -8,15 +8,15 @@ import { socials } from "../data/socials";
 
   <!-- 时钟 -->
   <div class="widget clock-widget">
-    <div class="widget-title">🕒 Clock</div>
+    <div class="widget-title">此刻</div>
     <div class="clock-time" id="clock">--:--:--</div>
-    <div class="clock-date" id="todayText">Loading...</div>
+    <div class="clock-date" id="todayText"></div>
   </div>
 
   <!-- 日历 -->
   <div class="widget calendar-widget">
-    <div class="widget-title">📅 Calendar</div>
-    <div class="calendar-title" id="calendarTitle">Loading...</div>
+    <div class="widget-title">日历</div>
+    <div class="calendar-title" id="calendarTitle"></div>
 
     <div class="calendar-weekdays">
       <span>一</span>
@@ -33,7 +33,7 @@ import { socials } from "../data/socials";
 
   <!-- 社交链接 -->
   <div class="widget social-widget">
-    <div class="widget-title">🌐 Find Me</div>
+    <div class="widget-title">也可以在这里找到我</div>
 
     <div class="social-links">
       {socials.map((item) => (
@@ -94,7 +94,7 @@ import { socials } from "../data/socials";
     for (let i = 1; i < startWeekday; i++) {
       const empty = document.createElement("div");
       empty.className = "calendar-day empty";
-      empty.textContent = ".";
+      empty.setAttribute("aria-hidden", "true");
       calendarDays.appendChild(empty);
     }
 

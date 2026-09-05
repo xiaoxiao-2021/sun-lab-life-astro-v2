@@ -1,0 +1,22 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { withBase } from "../utils/urls";
+---
+<BaseLayout title="摄影日记 | Sun's Lab & Life">
+  <section class="page-hero">
+    <p class="eyebrow">Photography Journal</p>
+    <h1>把日常，留在光里。</h1>
+    <p>旅途中的风景，校园里的片刻，还有平凡生活里偶然遇见的光。这里将慢慢收集我的摄影记录。</p>
+  </section>
+  <section class="photo-empty" aria-labelledby="photo-status">
+    <div class="photo-frame" aria-hidden="true">
+      <svg viewBox="0 0 160 120" fill="none"><rect x="22" y="30" width="116" height="76" rx="12" stroke="currentColor" stroke-width="2"/><path d="M48 30L58 16H99L109 30" stroke="currentColor" stroke-width="2"/><circle cx="80" cy="68" r="24" stroke="currentColor" stroke-width="2"/><circle cx="80" cy="68" r="16" stroke="currentColor" stroke-width="1"/><circle cx="120" cy="44" r="3" fill="currentColor"/></svg>
+    </div>
+    <div>
+      <p class="eyebrow">A little collection, in progress</p>
+      <h2 id="photo-status">作品整理中</h2>
+      <p>正在挑选那些想要留下的画面。相册还在准备，先让这份期待有一个安静的位置。</p>
+      <a href={withBase()} class="secondary-btn">回到首页 <span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+</BaseLayout>

@@ -39,10 +39,10 @@
     </div>
 
     <div class="lamp-copy">
-      <span class="lamp-kicker">Theme Lamp</span>
-      <strong id="lamp-mode">Night Mode</strong>
+      <span class="lamp-kicker">桌边的一盏灯</span>
+      <strong id="lamp-mode">夜晚模式</strong>
       <span id="lamp-hint">点击进入白天</span>
-      <span id="lamp-state" class="lamp-state">A quiet night for thinking.</span>
+      <span id="lamp-state" class="lamp-state">留一盏灯，慢慢想。</span>
     </div>
   </button>
 </div>
@@ -64,18 +64,18 @@
       localStorage.setItem(STORAGE_KEY, theme);
 
       if (theme === "light") {
-        lampMode.textContent = "Day Mode";
+        lampMode.textContent = "白天模式";
         lampHint.textContent = "点击进入夜晚";
 
         if (lampState) {
-          lampState.textContent = "A clear day for building.";
+          lampState.textContent = "让今天，从容开始。";
         }
       } else {
-        lampMode.textContent = "Night Mode";
+        lampMode.textContent = "夜晚模式";
         lampHint.textContent = "点击进入白天";
 
         if (lampState) {
-          lampState.textContent = "A quiet night for thinking.";
+          lampState.textContent = "留一盏灯，慢慢想。";
         }
       }
     };
