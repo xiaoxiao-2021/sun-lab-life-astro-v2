@@ -41,3 +41,12 @@ All commands are run from the root of the project, from a terminal:
 ## 👀 Want to learn more?
 
 Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+
+## 摄影栏目维护
+
+- 原图保存在网站项目以外；GitHub 只同步 `public/images/photography/` 内的网页展示版。
+- 每张照片使用 `img-编号-thumb.webp`（长边 900 像素）和 `img-编号-large.webp`（长边 2400 像素），保持原始比例。
+- 在 `src/data/photos.ts` 中填写对应编号、标题、画面描述和缩略图宽高，即可出现在相册中。
+- 图片导出时应用正确方向、转换到 sRGB，并移除拍摄元数据。保留原图，不覆盖原始文件。
+- 首批 IMG_7571 来自 CR3 内嵌的 6000 × 4000 JPEG 预览，旋转为竖幅后导出；未对 RAW 进行重新调色。
+- 修改后运行 `npm run build` 检查，再通过现有 GitHub 发布流程更新线上网站。
