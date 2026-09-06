@@ -8,7 +8,7 @@ import CurrentFocus from "./CurrentFocus.astro";
   <section class="hero-card">
     <p class="eyebrow">Clinical Medicine · Research · Life</p>
 
-    <h1>Sun's Lab & Life</h1>
+    <h1>Sun's Lab <span class="hero-title-accent">& Life</span></h1>
 
     <p class="hero-subtitle">
       一个医学科研人的数字小窝。
@@ -32,8 +32,8 @@ import CurrentFocus from "./CurrentFocus.astro";
     </div>
 
     <div class="hero-actions">
-  <a href={withBase("research")} class="primary-btn">阅读科研笔记</a>
-  <a href={withBase("bioinformatics")} class="secondary-btn">探索生信流程</a>
+  <a href={withBase("research")} class="primary-btn">阅读科研笔记 <span aria-hidden="true">↗</span></a>
+  <a href={withBase("bioinformatics")} class="secondary-btn">探索生信流程 <span aria-hidden="true">→</span></a>
 </div>
 
     <CurrentFocus />
