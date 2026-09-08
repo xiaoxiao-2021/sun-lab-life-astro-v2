@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "albums": [
+    {
+      "id": "place-99eb5a0c79946a22",
+      "folder": "中国/香格里拉",
+      "name": "香格里拉",
+      "description": "云南 · 香格里拉，把旅途里的光影留在这里。",
+      "coordinates": [
+        99.7184,
+        27.8351
+      ],
+      "cover": "img-7517-thumb.webp",
+      "photos": [
+        {
+          "hash": "legacy-7517",
+          "thumb": "img-7517-thumb.webp",
+          "large": "img-7517-large.webp",
+          "title": "IMG_7517",
+          "alt": "阳光下停在绿叶上的浅色蝴蝶",
+          "width": 900,
+          "height": 600
+        },
+        {
+          "hash": "legacy-7524",
+          "thumb": "img-7524-thumb.webp",
+          "large": "img-7524-large.webp",
+          "title": "IMG_7524",
+          "alt": "蓝绿色背景前，停在枯枝上的细长翅虫",
+          "width": 900,
+          "height": 600
+        }
+      ]
+    }
+  ]
+}

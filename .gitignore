@@ -29,3 +29,9 @@ pnpm-debug.log*
 *.[nN][eE][fF]
 *.[aA][rR][wW]
 *.[dD][nN][gG]
+
+# Local photo sources: publish only generated, metadata-free images.
+photo-inbox/**
+!photo-inbox/README.md
+.npm-cache/
+.photo-tests/

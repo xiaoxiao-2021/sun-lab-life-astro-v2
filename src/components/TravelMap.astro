@@ -1,0 +1,64 @@
+---
+import land from '../data/asia-land.geojson?raw';
+import provinceData from '../data/china-provinces.json';
+import { albums } from '../data/albums';
+import { withBase } from '../utils/urls';
+// Land-only equirectangular map: 25–180° E, 80° N–15° S.
+const project = ([lon,lat]:number[]) => [(lon-25)/155*1000,(80-lat)/95*610];
+const geometry = JSON.parse(land);
+const outlines = geometry.features.flatMap((f:any) => f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates).map((polygon:number[][][]) => polygon.map(ring => ring.map((p,i) => `${i?'L':'M'}${project(p).map(n=>n.toFixed(2)).join(',')}`).join(' ')+'Z').join(' '));
+const provinces = provinceData.features.filter(f => f.properties.name).map(f => {
+  const polygons = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+  const d = (polygons as number[][][][]).map(polygon => polygon.map(ring => ring.map((p,i) => `${i?'L':'M'}${project(p).map(n=>n.toFixed(2)).join(',')}`).join(' ')+'Z').join(' ')).join(' ');
+  const center = f.properties.centroid || f.properties.center;
+  return { name:f.properties.name, label:f.properties.name.replace(/维吾尔自治区|壮族自治区|回族自治区|自治区|特别行政区|省|市/g,''), d, point:center ? project(center) : null };
+});
+const places = albums.filter(a => a.coordinates && a.coordinates[0]>=25 && a.coordinates[0]<=180 && a.coordinates[1]>=-15 && a.coordinates[1]<=80 && a.photos.length);
+---
+<section class="map-shell" aria-labelledby="map-title">
+  <header class="map-header">
+    <div><p class="map-eyebrow">The Asian Journal · Photography</p><h1 id="map-title">把足迹，留在光里。</h1><p class="map-intro">山海之间，收藏每一次抵达。</p></div>
+    <div class="journey-count"><strong>{String(places.length).padStart(2,'0')}</strong><span>处旅行记忆</span></div>
+  </header>
+  <div class="map-scroll" role="region" aria-label="亚洲地图，窄屏可左右滑动，使用 Tab 键选择地点" tabindex="0">
+    <div class="map-canvas">
+      <svg class="travel-map" viewBox="0 0 1000 610" aria-hidden="true">
+        <defs>
+          <clipPath id="asia-clip"><rect width="1000" height="610" /></clipPath>
+          <pattern id="map-grid" width="100" height="61" patternUnits="userSpaceOnUse"><path d="M100 0H0V61" fill="none" stroke="currentColor" stroke-width=".65" stroke-dasharray="2 5" /></pattern>
+          <linearGradient id="land-tone" x1="0" y1="0" x2=".8" y2="1"><stop class="land-north"/><stop offset="1" class="land-south"/></linearGradient>
+        </defs>
+        <rect width="1000" height="610" fill="url(#map-grid)" class="graticule" />
+        <g clip-path="url(#asia-clip)">
+          <g class="coastal-water">{outlines.map(d => <path d={d} />)}</g>
+          <g class="land">{outlines.map(d => <path d={d} />)}</g>
+          <g class="province-borders">{provinces.map(p => <path d={p.d}><title>{p.name}</title></path>)}</g>
+          <g class="province-labels">{provinces.filter(p => p.point && !['北京','天津','上海','香港','澳门'].includes(p.label)).map(p => <text x={p.point![0]} y={p.point![1]}>{p.label}</text>)}</g>
+        </g>
+        <g class="coordinates">{[40,60,80,100,120,140,160].map(lon => <text x={project([lon,0])[0]} y="598" text-anchor="middle">{lon}° E</text>)}</g>
+        <text x="335" y="185" class="continent" text-anchor="middle">A S I A</text>
+        <text x="340" y="206" class="continent-sub" text-anchor="middle">旅 途 · 光 影 · 记 忆</text>
+        <text x="748" y="368" class="ocean">PACIFIC</text><text x="748" y="385" class="ocean ocean-small">O C E A N</text>
+        <text x="240" y="488" class="ocean">INDIAN OCEAN</text>
+        <g class="compass" transform="translate(80 505)"><circle r="29"/><circle r="23"/><path d="M0-36V36M-36 0H36"/><path class="needle" d="M0-23L6 8 0 3-6 8Z"/><text y="-43" text-anchor="middle">N</text></g>
+        <rect x="12" y="12" width="976" height="586" rx="2" class="map-frame"/>
+      </svg>
+      {places.map(a => { const [x,y] = project(a.coordinates!); return <a href={withBase(`photography/${a.id}`)} aria-label={`${a.name}，${a.photos.length} 张照片`} class:list={['map-pin',{'pin-left':x>820}]} style={`left:${Math.max(2.5,Math.min(97.5,x/10))}%;top:${Math.max(4,Math.min(96,y/6.1))}%`}><span class="pin-dot" aria-hidden="true"></span><span class="pin-label">{a.name}<small>{a.photos.length} 张照片 · 进入相册 ↗</small></span></a>; })}
+    </div>
+  </div>
+  <footer class="map-caption"><span class="map-instruction"><i aria-hidden="true"></i>{places.length ? '点击地图上的光点，走进那一站的故事。' : '照片正在整理，下一段记忆将在这里点亮。'}<small class="mobile-hint">左右滑动地图</small></span><span class="map-sources"><a href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer">Natural Earth</a> · <a href="https://datav.aliyun.com/portal/school/atlas/area_selector" target="_blank" rel="noreferrer">DataV</a></span></footer>
+</section>
+<script>
+  const map = document.querySelector<HTMLElement>('.map-scroll');
+  // Start narrow screens near East Asia while keeping the whole map scrollable.
+  if (map) map.scrollLeft = (map.scrollWidth - map.clientWidth) * .65;
+</script>
+<style>
+.province-borders{fill:none;stroke:color-mix(in srgb,var(--accent-2) 68%,var(--text-muted));stroke-width:.65;stroke-linejoin:round;opacity:.65;pointer-events:none}.province-labels{fill:var(--text-muted);font-size:7px;text-anchor:middle;dominant-baseline:middle;opacity:.85;pointer-events:none;paint-order:stroke;stroke:var(--bg-secondary);stroke-width:1.5px;stroke-linejoin:round}.map-sources{font-size:10px;white-space:nowrap;opacity:.75}
+.map-shell{--map-sea:color-mix(in srgb,var(--accent-2) 5%,var(--bg-secondary));border:1px solid var(--border);border-radius:28px;overflow:hidden;background:var(--card-bg);box-shadow:var(--shadow)}
+.map-header{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:32px 40px 28px}.map-eyebrow{font-size:10px;letter-spacing:.19em;text-transform:uppercase;color:var(--accent);margin:0 0 12px}.map-header h1{font-size:clamp(25px,3vw,36px);font-weight:500;letter-spacing:.025em}.map-intro{color:var(--text-faint);font-size:12px;margin:12px 0 0;letter-spacing:.08em}.journey-count{display:grid;text-align:center;gap:4px;flex-shrink:0;border-left:1px solid var(--border);padding-left:30px}.journey-count strong{font-family:Georgia,serif;font-size:36px;line-height:1.1;font-weight:400;color:var(--accent-2)}.journey-count span{font-size:10px;letter-spacing:.12em;color:var(--text-faint)}
+.map-scroll{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border) transparent;border-block:1px solid var(--border);background:radial-gradient(ellipse at 75% 60%,color-mix(in srgb,var(--accent-2) 10%,transparent),transparent 65%),var(--map-sea)}.map-scroll:focus-visible{outline-offset:-3px}.map-canvas{position:relative;min-width:720px}.travel-map{display:block;width:100%;height:auto;color:var(--accent-2)}.graticule{opacity:.22}.coastal-water{fill:none;stroke:var(--accent-2);stroke-width:7;opacity:.07;stroke-linejoin:round}.land-north{stop-color:color-mix(in srgb,var(--accent-2) 12%,var(--bg-secondary))}.land-south{stop-color:color-mix(in srgb,var(--accent-2) 26%,var(--bg-secondary))}.land{fill:url(#land-tone);stroke:color-mix(in srgb,var(--accent-2) 43%,var(--bg-secondary));stroke-width:.7;stroke-linejoin:round}.map-frame{fill:none;stroke:var(--accent-2);stroke-width:.65;opacity:.18}.coordinates{font-size:7px;fill:var(--text-faint);opacity:.65;letter-spacing:1px}.continent{font-family:Georgia,serif;font-size:32px;fill:var(--accent-2);opacity:.5;letter-spacing:8px}.continent-sub{font-size:8px;fill:var(--text-faint);opacity:.7;letter-spacing:2px}.ocean{font-family:Georgia,serif;font-style:italic;font-size:12px;letter-spacing:3px;fill:var(--text-faint);opacity:.62}.ocean-small{font-family:inherit;font-size:7px;font-style:normal}.compass{fill:none;stroke:var(--accent-2);stroke-width:.8;opacity:.65}.compass text{fill:var(--text-faint);stroke:none;font-family:Georgia,serif;font-size:10px}.compass .needle{fill:var(--accent-2);stroke:none}
+.map-pin{position:absolute;width:44px;height:44px;display:grid;place-items:center;transform:translate(-50%,-50%);border-radius:50%;z-index:1}.pin-dot{width:9px;height:9px;border-radius:50%;background:var(--accent);border:2px solid var(--bg-main);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 16%,transparent),0 0 20px color-mix(in srgb,var(--accent) 20%,transparent);transition:box-shadow .2s}.pin-label{position:absolute;left:36px;top:10px;font-size:12px;white-space:nowrap;color:var(--text-main);background:color-mix(in srgb,var(--card-bg-strong) 93%,transparent);padding:5px 9px;border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow)}.pin-label small{display:none;color:var(--text-muted);font-size:10px;padding-top:4px}.pin-left .pin-label{left:auto;right:36px}.map-pin:hover,.map-pin:focus-visible{z-index:3}.map-pin:hover small,.map-pin:focus-visible small{display:block}.map-pin:hover .pin-dot,.map-pin:focus-visible .pin-dot{box-shadow:0 0 0 10px color-mix(in srgb,var(--accent) 22%,transparent)}
+.map-caption{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 32px;color:var(--text-faint);font-size:11px}.map-caption>a{font-size:10px;white-space:nowrap;opacity:.75}.map-instruction{display:flex;align-items:center;gap:10px}.map-instruction i{width:5px;height:5px;background:var(--accent);border-radius:50%;flex-shrink:0}.mobile-hint{display:none}
+@media(max-width:600px){.map-shell{border-radius:20px}.map-header{padding:25px 22px;gap:14px}.map-eyebrow{font-size:8px;letter-spacing:.1em}.map-header h1{font-size:24px}.map-intro{font-size:10px}.journey-count{padding-left:14px}.journey-count strong{font-size:28px}.journey-count span{font-size:8px}.map-caption{padding:16px 20px;align-items:flex-end;font-size:10px}.map-instruction{display:block;line-height:1.8}.map-instruction i{display:none}.mobile-hint{display:block;color:var(--accent-2);font-size:9px}}
+</style>

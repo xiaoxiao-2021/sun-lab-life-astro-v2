@@ -1,0 +1,67 @@
+---
+import { photoUrl } from '../data/albums';
+interface Props { photos: {thumb:string;large:string;title:string;alt:string;width:number;height:number}[]; }
+const { photos } = Astro.props;
+---
+  <section class="gallery-section" aria-labelledby="gallery-heading">
+    <div class="gallery-heading"><h2 id="gallery-heading">光影记录</h2><span>{photos.length} 张照片 · 点击查看大图</span></div>
+    <div class="photo-grid" style={`--photo-columns: ${Math.max(1, Math.min(3, photos.length))}`}>
+      {photos.map((photo) => (
+        <figure>
+          <a class="photo-link" href={photoUrl(photo.large)} data-title={photo.title} aria-label={`放大查看：${photo.title}`}>
+            <img src={photoUrl(photo.thumb)} alt={photo.alt} width={photo.width} height={photo.height} loading="lazy" decoding="async" />
+          </a>
+          <figcaption>{photo.title}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+  <dialog class="photo-viewer" aria-label="照片大图">
+    <button class="viewer-close" type="button" aria-label="关闭大图">关闭 ×</button>
+    <img class="viewer-image" alt="" />
+    <p class="viewer-caption" aria-live="polite"></p>
+  </dialog>
+
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>('.photo-viewer');
+  const image = viewer?.querySelector<HTMLImageElement>('.viewer-image');
+  const caption = viewer?.querySelector<HTMLElement>('.viewer-caption');
+  if (viewer && image && caption) {
+    document.querySelectorAll<HTMLAnchorElement>('.photo-link').forEach((link) => {
+      link.addEventListener('click', (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        image.src = link.href;
+        image.alt = link.querySelector('img')?.alt || '';
+        caption.textContent = link.dataset.title || '';
+        viewer.showModal();
+        document.documentElement.style.overflow = 'hidden';
+      });
+    });
+    viewer.querySelector('button')?.addEventListener('click', () => viewer.close());
+    viewer.addEventListener('click', (event) => { if (event.target === viewer) viewer.close(); });
+    viewer.addEventListener('close', () => { document.documentElement.style.overflow = ''; });
+  }
+</script>
+<style>
+  .gallery-section { margin-top: 32px; }
+  .gallery-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+  .gallery-heading h2 { font-size: 23px; margin: 0; }
+  .gallery-heading span { font-size: 12px; color: var(--text-muted); }
+  .photo-grid { display: grid; grid-template-columns: repeat(var(--photo-columns, 3), minmax(0, 1fr)); gap: 24px; align-items: start; }
+  figure { margin: 0; padding: 12px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; }
+  .photo-link { display: block; border-radius: 8px; overflow: hidden; cursor: zoom-in; }
+  .photo-link:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+  .photo-link img { display: block; width: 100%; height: auto; transition: transform .4s ease; }
+  figure { box-shadow: var(--shadow); transition: border-color .2s; }
+  figure:focus-within { border-color: var(--accent); }
+  @media (hover: hover) { figure:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); } .photo-link:hover img { transform: scale(1.025); } }
+  figcaption { padding: 16px 4px 4px; color: var(--text-muted); font-size: 12px; letter-spacing: .06em; }
+  .photo-viewer { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 64px 24px 24px; border: 0; background: rgba(10, 14, 18, .96); color: white; }
+  .photo-viewer[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .photo-viewer::backdrop { background: #0a0e12; }
+  .viewer-image { display: block; max-width: 100%; max-height: calc(100dvh - 140px); object-fit: contain; min-height: 0; }
+  .viewer-close { position: absolute; right: 24px; top: 18px; padding: 10px 16px; background: transparent; border: 1px solid #737a82; border-radius: 24px; color: white; cursor: pointer; font: inherit; }
+  .viewer-caption { font-size: 13px; margin: 16px 0 0; }
+  @media (max-width: 700px) { .photo-grid { grid-template-columns: 1fr; gap: 20px; } .gallery-heading { align-items: start; flex-direction: column; gap: 8px; } }
+</style>
