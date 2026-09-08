@@ -46,10 +46,40 @@ const places = albums.filter(a => a.coordinates && a.coordinates[0]>=25 && a.coo
       {places.map(a => { const [x,y] = project(a.coordinates!); return <a href={withBase(`photography/${a.id}`)} aria-label={`${a.name}，${a.photos.length} 张照片`} class:list={['map-pin',{'pin-left':x>820}]} style={`left:${Math.max(2.5,Math.min(97.5,x/10))}%;top:${Math.max(4,Math.min(96,y/6.1))}%`}><span class="pin-dot" aria-hidden="true"></span><span class="pin-label">{a.name}<small>{a.photos.length} 张照片 · 进入相册 ↗</small></span></a>; })}
     </div>
   </div>
-  <footer class="map-caption"><span class="map-instruction"><i aria-hidden="true"></i>{places.length ? '点击地图上的光点，走进那一站的故事。' : '照片正在整理，下一段记忆将在这里点亮。'}<small class="mobile-hint">左右滑动地图</small></span><span class="map-sources"><a href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer">Natural Earth</a> · <a href="https://datav.aliyun.com/portal/school/atlas/area_selector" target="_blank" rel="noreferrer">DataV</a></span></footer>
+  <footer class="map-caption"><span class="map-instruction"><i aria-hidden="true"></i>{places.length ? '点击地图上的光点，走进那一站的故事。' : '照片正在整理，下一段记忆将在这里点亮。'}<small class="mobile-hint">左右滑动 · 轻点光点查看地点</small></span><span class="map-sources"><a href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer">Natural Earth</a> · <a href="https://datav.aliyun.com/portal/school/atlas/area_selector" target="_blank" rel="noreferrer">DataV</a></span></footer>
 </section>
 <script>
   const map = document.querySelector<HTMLElement>('.map-scroll');
+  const pins = [...document.querySelectorAll<HTMLAnchorElement>('.map-pin')];
+  const closeLabels = () => pins.forEach(pin => pin.classList.remove('is-open'));
+  pins.forEach(pin => {
+    let pointerType = '';
+    pin.addEventListener('pointerdown', event => { pointerType = event.pointerType; });
+    pin.addEventListener('pointerenter', () => pin.classList.remove('label-dismissed'));
+    pin.addEventListener('focus', () => pin.classList.remove('label-dismissed'));
+    pin.addEventListener('blur', () => pin.classList.remove('is-open', 'label-dismissed'));
+    pin.addEventListener('click', event => {
+      // Preserve Enter activation, modified clicks, and ordinary mouse navigation.
+      const touch = pointerType === 'touch' || pointerType === 'pen' || window.matchMedia('(hover: none)').matches;
+      pointerType = '';
+      if (!touch || event.detail === 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      if (!pin.classList.contains('is-open')) {
+        event.preventDefault();
+        closeLabels();
+        pin.classList.remove('label-dismissed');
+        pin.classList.add('is-open');
+      }
+    });
+  });
+  document.addEventListener('pointerdown', event => {
+    if (event.target instanceof Element && !event.target.closest('.map-pin')) closeLabels();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      closeLabels();
+      pins.forEach(pin => pin.classList.add('label-dismissed'));
+    }
+  });
   // Start narrow screens near East Asia while keeping the whole map scrollable.
   if (map) map.scrollLeft = (map.scrollWidth - map.clientWidth) * .65;
 </script>
@@ -58,7 +88,8 @@ const places = albums.filter(a => a.coordinates && a.coordinates[0]>=25 && a.coo
 .map-shell{--map-sea:color-mix(in srgb,var(--accent-2) 5%,var(--bg-secondary));border:1px solid var(--border);border-radius:28px;overflow:hidden;background:var(--card-bg);box-shadow:var(--shadow)}
 .map-header{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:32px 40px 28px}.map-eyebrow{font-size:10px;letter-spacing:.19em;text-transform:uppercase;color:var(--accent);margin:0 0 12px}.map-header h1{font-size:clamp(25px,3vw,36px);font-weight:500;letter-spacing:.025em}.map-intro{color:var(--text-faint);font-size:12px;margin:12px 0 0;letter-spacing:.08em}.journey-count{display:grid;text-align:center;gap:4px;flex-shrink:0;border-left:1px solid var(--border);padding-left:30px}.journey-count strong{font-family:Georgia,serif;font-size:36px;line-height:1.1;font-weight:400;color:var(--accent-2)}.journey-count span{font-size:10px;letter-spacing:.12em;color:var(--text-faint)}
 .map-scroll{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border) transparent;border-block:1px solid var(--border);background:radial-gradient(ellipse at 75% 60%,color-mix(in srgb,var(--accent-2) 10%,transparent),transparent 65%),var(--map-sea)}.map-scroll:focus-visible{outline-offset:-3px}.map-canvas{position:relative;min-width:720px}.travel-map{display:block;width:100%;height:auto;color:var(--accent-2)}.graticule{opacity:.22}.coastal-water{fill:none;stroke:var(--accent-2);stroke-width:7;opacity:.07;stroke-linejoin:round}.land-north{stop-color:color-mix(in srgb,var(--accent-2) 12%,var(--bg-secondary))}.land-south{stop-color:color-mix(in srgb,var(--accent-2) 26%,var(--bg-secondary))}.land{fill:url(#land-tone);stroke:color-mix(in srgb,var(--accent-2) 43%,var(--bg-secondary));stroke-width:.7;stroke-linejoin:round}.map-frame{fill:none;stroke:var(--accent-2);stroke-width:.65;opacity:.18}.coordinates{font-size:7px;fill:var(--text-faint);opacity:.65;letter-spacing:1px}.continent{font-family:Georgia,serif;font-size:32px;fill:var(--accent-2);opacity:.5;letter-spacing:8px}.continent-sub{font-size:8px;fill:var(--text-faint);opacity:.7;letter-spacing:2px}.ocean{font-family:Georgia,serif;font-style:italic;font-size:12px;letter-spacing:3px;fill:var(--text-faint);opacity:.62}.ocean-small{font-family:inherit;font-size:7px;font-style:normal}.compass{fill:none;stroke:var(--accent-2);stroke-width:.8;opacity:.65}.compass text{fill:var(--text-faint);stroke:none;font-family:Georgia,serif;font-size:10px}.compass .needle{fill:var(--accent-2);stroke:none}
-.map-pin{position:absolute;width:44px;height:44px;display:grid;place-items:center;transform:translate(-50%,-50%);border-radius:50%;z-index:1}.pin-dot{width:9px;height:9px;border-radius:50%;background:var(--accent);border:2px solid var(--bg-main);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 16%,transparent),0 0 20px color-mix(in srgb,var(--accent) 20%,transparent);transition:box-shadow .2s}.pin-label{position:absolute;left:36px;top:10px;font-size:12px;white-space:nowrap;color:var(--text-main);background:color-mix(in srgb,var(--card-bg-strong) 93%,transparent);padding:5px 9px;border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow)}.pin-label small{display:none;color:var(--text-muted);font-size:10px;padding-top:4px}.pin-left .pin-label{left:auto;right:36px}.map-pin:hover,.map-pin:focus-visible{z-index:3}.map-pin:hover small,.map-pin:focus-visible small{display:block}.map-pin:hover .pin-dot,.map-pin:focus-visible .pin-dot{box-shadow:0 0 0 10px color-mix(in srgb,var(--accent) 22%,transparent)}
+.map-pin{position:absolute;width:44px;height:44px;display:grid;place-items:center;transform:translate(-50%,-50%);border-radius:50%;z-index:1}.pin-dot{width:9px;height:9px;border-radius:50%;background:var(--accent);border:2px solid var(--bg-main);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 16%,transparent),0 0 20px color-mix(in srgb,var(--accent) 20%,transparent);transition:box-shadow .2s}.pin-label{position:absolute;left:36px;top:10px;font-size:12px;white-space:nowrap;color:var(--text-main);background:color-mix(in srgb,var(--card-bg-strong) 93%,transparent);padding:5px 9px;border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .16s}.pin-label small{display:block;color:var(--text-muted);font-size:10px;padding-top:4px}.pin-left .pin-label{left:auto;right:36px}.map-pin:focus-visible,.map-pin.is-open{z-index:3}.map-pin:focus-visible:not(.label-dismissed) .pin-label,.map-pin.is-open .pin-label{opacity:1;visibility:visible;pointer-events:auto}.map-pin:focus-visible .pin-dot,.map-pin.is-open .pin-dot{box-shadow:0 0 0 10px color-mix(in srgb,var(--accent) 22%,transparent)}
+@media(hover:hover){.map-pin:hover{z-index:3}.map-pin:hover:not(.label-dismissed) .pin-label{opacity:1;visibility:visible;pointer-events:auto}.map-pin:hover .pin-dot{box-shadow:0 0 0 10px color-mix(in srgb,var(--accent) 22%,transparent)}}
 .map-caption{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 32px;color:var(--text-faint);font-size:11px}.map-caption>a{font-size:10px;white-space:nowrap;opacity:.75}.map-instruction{display:flex;align-items:center;gap:10px}.map-instruction i{width:5px;height:5px;background:var(--accent);border-radius:50%;flex-shrink:0}.mobile-hint{display:none}
 @media(max-width:600px){.map-shell{border-radius:20px}.map-header{padding:25px 22px;gap:14px}.map-eyebrow{font-size:8px;letter-spacing:.1em}.map-header h1{font-size:24px}.map-intro{font-size:10px}.journey-count{padding-left:14px}.journey-count strong{font-size:28px}.journey-count span{font-size:8px}.map-caption{padding:16px 20px;align-items:flex-end;font-size:10px}.map-instruction{display:block;line-height:1.8}.map-instruction i{display:none}.mobile-hint{display:block;color:var(--accent-2);font-size:9px}}
 </style>
