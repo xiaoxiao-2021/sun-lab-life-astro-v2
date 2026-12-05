@@ -19,27 +19,61 @@ const { photos } = Astro.props;
   <dialog class="photo-viewer" aria-label="照片大图">
     <button class="viewer-close" type="button" aria-label="关闭大图">关闭 ×</button>
     <img class="viewer-image" alt="" />
-    <p class="viewer-caption" aria-live="polite"></p>
+    <div class="viewer-controls">
+      {photos.length > 1 && <button type="button" data-step="-1" aria-label="上一张">←</button>}
+      <p class="viewer-caption" aria-live="polite"></p>
+      {photos.length > 1 && <button type="button" data-step="1" aria-label="下一张">→</button>}
+    </div>
   </dialog>
 
 <script>
   const viewer = document.querySelector<HTMLDialogElement>('.photo-viewer');
   const image = viewer?.querySelector<HTMLImageElement>('.viewer-image');
   const caption = viewer?.querySelector<HTMLElement>('.viewer-caption');
-  if (viewer && image && caption) {
-    document.querySelectorAll<HTMLAnchorElement>('.photo-link').forEach((link) => {
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.photo-link')];
+  if (viewer && image && caption && links.length) {
+    let current = 0;
+    function show(index: number) {
+      current = (index + links.length) % links.length;
+      const link = links[current];
+      image!.src = link.href;
+      image!.alt = link.querySelector('img')?.alt || '';
+      caption!.textContent = (link.dataset.title || '') + '　' + (current + 1) + ' / ' + links.length;
+    }
+    links.forEach((link, index) => {
       link.addEventListener('click', (event) => {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
-        image.src = link.href;
-        image.alt = link.querySelector('img')?.alt || '';
-        caption.textContent = link.dataset.title || '';
+        show(index);
         viewer.showModal();
         document.documentElement.style.overflow = 'hidden';
       });
     });
-    viewer.querySelector('button')?.addEventListener('click', () => viewer.close());
-    viewer.addEventListener('click', (event) => { if (event.target === viewer) viewer.close(); });
+    viewer.querySelectorAll<HTMLButtonElement>('[data-step]').forEach(button => {
+      button.addEventListener('click', () => show(current + Number(button.dataset.step)));
+    });
+    viewer.addEventListener('keydown', event => {
+      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+        event.preventDefault();
+        show(current + (event.key === 'ArrowRight' ? 1 : -1));
+      }
+    });
+    let start: { x: number; y: number } | null = null;
+    viewer.addEventListener('touchstart', event => {
+      const touch = event.touches[0];
+      start = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
+    }, { passive: true });
+    viewer.addEventListener('touchcancel', () => { start = null; });
+    viewer.addEventListener('touchend', event => {
+      if (!start) return;
+      const touch = event.changedTouches[0];
+      const dx = touch.clientX - start.x;
+      const dy = touch.clientY - start.y;
+      start = null;
+      if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.5) show(current + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+    viewer.querySelector('.viewer-close')?.addEventListener('click', () => viewer.close());
+    viewer.addEventListener('click', event => { if (event.target === viewer) viewer.close(); });
     viewer.addEventListener('close', () => { document.documentElement.style.overflow = ''; });
   }
 </script>
@@ -62,6 +96,9 @@ const { photos } = Astro.props;
   .photo-viewer::backdrop { background: #0a0e12; }
   .viewer-image { display: block; max-width: 100%; max-height: calc(100dvh - 140px); object-fit: contain; min-height: 0; }
   .viewer-close { position: absolute; right: 24px; top: 18px; padding: 10px 16px; background: transparent; border: 1px solid #737a82; border-radius: 24px; color: white; cursor: pointer; font: inherit; }
-  .viewer-caption { font-size: 13px; margin: 16px 0 0; }
+  .viewer-controls { display:flex; align-items:center; gap:18px; margin-top:12px; }
+  .viewer-controls button { width:44px; height:44px; border:1px solid #737a82; border-radius:50%; background:transparent; color:white; cursor:pointer; }
+  .viewer-image { touch-action:pan-y pinch-zoom; }
+  .viewer-caption { font-size:14px; margin:0; }
   @media (max-width: 700px) { .photo-grid { grid-template-columns: 1fr; gap: 20px; } .gallery-heading { align-items: start; flex-direction: column; gap: 8px; } }
 </style>
