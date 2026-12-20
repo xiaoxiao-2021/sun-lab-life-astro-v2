@@ -4,12 +4,17 @@ import HeroSection from "../components/HeroSection.astro";
 import DeskPanel from "../components/DeskPanel.astro";
 import PathGrid from "../components/PathGrid.astro";
 import RecentUpdates from "../components/RecentUpdates.astro";
+import CurrentFocus from "../components/CurrentFocus.astro";
+import "../styles/home.css";
 ---
 <BaseLayout title="Sun's Lab & Life">
-  <div class="home-grid">
-    <HeroSection />
+  <HeroSection />
+  <PathGrid />
+  <div class="journal" id="updates">
+    <div>
+      <RecentUpdates />
+      <CurrentFocus />
+    </div>
     <DeskPanel />
-    <PathGrid />
   </div>
-  <RecentUpdates />
 </BaseLayout>

@@ -1,0 +1,126 @@
+.intro {
+  display: grid;
+  grid-template-columns: 43% 57%;
+  align-items: center;
+}
+.intro-copy { padding: 20px 0 24px 6px; }
+.kicker { display: flex; gap: 14px; align-items: center; font-size: 12px; font-weight: 600; letter-spacing: .17em; text-transform: uppercase; color: var(--accent-2); margin: 0 0 20px; }
+.kicker::before { content: ""; height: 2px; width: 32px; background: var(--gold); }
+.intro h1 { font: bold clamp(35px, 4.1vw, 54px)/1.2 var(--serif); letter-spacing: .01em; }
+.intro em { position: relative; display: inline-block; font: italic bold 1.35em/1 Georgia, serif; color: var(--gold); letter-spacing: -.04em; }
+.intro em svg { position: absolute; width: 112%; left: -3%; top: 94%; opacity: .72; }
+.intro-text { font-size: clamp(15px, 1.3vw, 17px); color: var(--text-muted); line-height: 2.05; margin: 30px 0; }
+.window-view {
+  aspect-ratio: 1440 / 874;
+  background: url("../assets/window-desk.webp") no-repeat center / contain;
+  mix-blend-mode: multiply;
+}
+html[data-theme="dark"] .window-view {
+  background-image: url("../assets/window-desk-night.webp");
+  mix-blend-mode: lighten;
+}
+.hero-actions { display: flex; gap: 16px; }
+.primary-btn, .secondary-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 10px 23px; border-radius: 24px; font-size: 14px; font-weight: 500; transition: transform .2s, box-shadow .2s; }
+.primary-btn { background: var(--button-bg); color: var(--button-text); }
+.secondary-btn { border: 1px solid color-mix(in srgb, var(--accent-2) 38%, transparent); color: var(--accent-2); }
+.hero-actions a:hover { transform: translateY(-2px); box-shadow: 0 5px 12px #30443918; }
+
+.paths { margin-top: 40px; }
+.journal-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+.journal-heading svg { color: #79a081; }
+.journal-heading h2 { font-size: 23px; letter-spacing: .05em; margin: 0; }
+.journal-heading span { color: var(--text-faint); font: italic 18px var(--serif); padding-top: 4px; }
+.journal-heading::after { content: ""; height: 1px; background: var(--border); flex: 1; margin-left: 10px; }
+.path-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 22px); }
+.research { --tint: #70b697; --position: left top; }
+.bioinformatics { --tint: #76b8ed; --position: right top; }
+.photography { --tint: #ffbc5d; --position: left bottom; }
+.learning { --tint: #ed9482; --position: right bottom; }
+.path-card {
+  isolation: isolate;
+  position: relative;
+  padding: 18px clamp(18px, 1.9vw, 26px) 23px;
+  background: color-mix(in srgb, var(--tint) 12%, var(--card-bg));
+  border: 1px solid color-mix(in srgb, var(--tint) 32%, var(--card-bg));
+  border-radius: 17px;
+  transition: transform .22s, box-shadow .22s;
+}
+.path-card:hover { transform: translateY(-4px); box-shadow: 0 8px 22px #1a2e2610; }
+.path-arrow { position: absolute; right: 21px; top: 23px; color: color-mix(in srgb, var(--tint) 42%, var(--text-main)); transition: transform .2s; }
+.path-card:hover .path-arrow { transform: translate(2px, -2px); }
+.path-art { width: 86px; aspect-ratio: 1; margin-left: -5px; background: url("../assets/journal-spots.webp") var(--position) / 200% no-repeat; mix-blend-mode: multiply; }
+html[data-theme="dark"] .path-art { mix-blend-mode: normal; filter: url(#paper); }
+.path-card h3 { font-size: 20px; margin: 10px 0 8px; }
+.path-card p { font-size: 14px; line-height: 1.8; color: var(--text-muted); margin: 0; text-wrap: pretty; }
+
+.journal { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 7%; margin-top: 58px; scroll-margin-top: 32px; }
+.desk-panel { display: grid; gap: 14px; min-width: 0; padding: 22px 12px 8px; border: 1px solid var(--border); background: var(--card-bg); border-radius: 18px; align-self: start; }
+
+.current-focus { margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--border); }
+.current-focus-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.current-focus-head > span { color: var(--text-main); font-size: 12px; font-weight: 600; }
+.current-focus-head strong { color: var(--text-faint); font-size: 12px; font-weight: 400; }
+.focus-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
+.focus-item { padding-left: 12px; border-left: 2px solid color-mix(in srgb, var(--accent-2) 30%, transparent); }
+.focus-item span { display: block; color: var(--text-faint); font-size: 12px; margin-bottom: 5px; }
+.focus-item strong { display: block; font-size: 12px; font-weight: 500; overflow-wrap: anywhere; }
+.widget { padding: 8px 18px 16px; border-bottom: 1px solid var(--border); }
+.widget-title { color: var(--text-faint); font-size: 12px; margin-bottom: 10px; letter-spacing: .06em; }
+.clock-widget { padding-top: 0; }
+.clock-widget .widget-title { display: none; }
+.clock-time { font-size: 29px; font-weight: 500; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.clock-date { color: var(--text-faint); font-size: 12px; }
+.calendar-widget .widget-title { float: right; margin: 0; }
+.calendar-title { font-size: 12px; margin-bottom: 14px; }
+.calendar-weekdays, .calendar-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; gap: 3px; }
+.calendar-weekdays span { color: var(--text-faint); font-size: 10px; }
+.calendar-day { display: grid; place-items: center; height: 28px; font-size: 12px; color: var(--text-muted); border-radius: 8px; }
+.calendar-day.today { background: var(--button-bg); color: var(--button-text); }
+.calendar-day.empty { visibility: hidden; }
+.social-widget { border: 0; padding-top: 0; }
+.social-links { display: flex; flex-wrap: wrap; gap: 18px; }
+.social-links a { color: var(--accent); font-size: 12px; text-underline-offset: 5px; }
+.social-links a:hover { text-decoration: underline; }
+.timeline-list { display: grid; }
+.timeline-item { border-radius: 8px; transition: background .2s; }
+a.timeline-item:hover { background: color-mix(in srgb, var(--accent-2) 5%, transparent); }
+.timeline-item { display: grid; grid-template-columns: 8px minmax(0, 1fr); gap: 18px; padding: 18px 0; border-bottom: 1px solid var(--border); }
+.timeline-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); margin: 9px 0 0 3px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 9%, transparent); }
+.timeline-content { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 24px; }
+.timeline-meta { display: flex; gap: 14px; align-items: baseline; color: var(--text-faint); font-size: 12px; }
+.timeline-meta em { font-style: normal; color: var(--accent); }
+.timeline-content p { font-size: 14px; color: var(--text-muted); margin: 0; }
+a.timeline-item:hover p { color: var(--text-main); }
+@media (max-width: 1000px) {
+  .intro { grid-template-columns: 46% 54%; }
+  .intro-copy { padding: 0; }
+  .path-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .journal { gap: 34px; }
+  .timeline-content { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+}
+@media (max-width: 800px) {
+  .intro { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .intro-copy { justify-self: center; text-align: center; }
+  .kicker, .hero-actions { justify-content: center; }
+  .kicker { font-size: 10px; margin-bottom: 14px; }
+  .kicker::after { content: ""; height: 2px; width: 32px; background: var(--gold); }
+  .intro h1 { font-size: clamp(29px, 8.5vw, 42px); }
+  .intro-text { font-size: clamp(13px, 3.75vw, 16px); margin: 22px 0; }
+  .window-view { width: min(100%, 500px); justify-self: center; }
+  .hero-actions { gap: 12px; }
+  .primary-btn, .secondary-btn { padding: 9px 18px; font-size: 13px; }
+  .journal { grid-template-columns: minmax(0, 1fr); margin-top: 36px; }
+  .paths { margin-top: 26px; }
+  .journal-heading { margin-bottom: 16px; }
+  .journal-heading h2 { font-size: 20px; }
+  .desk-panel { width: min(100%, 420px); justify-self: center; }
+}
+@media (max-width: 550px) {
+  .path-card { padding: 12px 14px 16px; }
+  .path-card h3 { font-size: 17px; margin: 8px 0 6px; }
+  .path-card p { font-size: 13px; }
+  .path-art { width: 66px; }
+  .path-arrow { top: 15px; right: 14px; width: 16px; }
+  .focus-grid { gap: 16px 10px; }
+  .timeline-item { gap: 12px; }
+}

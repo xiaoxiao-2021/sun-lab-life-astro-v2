@@ -1,97 +1,24 @@
-<div class="lamp-card">
-  <button class="lamp-toggle" id="theme-toggle" type="button" aria-label="切换白天与夜晚主题">
-    <div class="lamp-art" aria-hidden="true">
-      <!-- 白天未亮台灯 -->
-      <svg class="lamp-svg lamp-svg-day" width="180" height="120" viewBox="0 0 180 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <ellipse cx="90" cy="108" rx="46" ry="7" fill="#D8D2C8" opacity="0.55"/>
-        <rect x="66" y="96" width="50" height="8" rx="4" fill="#B7B2AA"/>
-        <rect x="76" y="87" width="32" height="11" rx="5.5" fill="#C7C1B8"/>
-        <rect x="88" y="52" width="7" height="38" rx="3.5" fill="#98938C"/>
-        <circle cx="91" cy="50" r="6" fill="#A8A39B"/>
-        <path d="M91 49L65 30" stroke="#9E988F" stroke-width="7" stroke-linecap="round"/>
-        <circle cx="64" cy="30" r="6" fill="#AAA49B"/>
-        <path d="M44 28C44 17.5 52.5 9 63 9H86C96.5 9 105 17.5 105 28V31H44V28Z" fill="#D8B06D"/>
-        <path d="M49 31H100C96 42 86 50 74 50C62 50 53 42 49 31Z" fill="#F0D39D"/>
-        <rect x="71" y="9" width="7" height="14" rx="3.5" fill="#C99952"/>
-        <circle cx="126" cy="24" r="3.5" fill="#D6D1C8"/>
-        <circle cx="138" cy="35" r="2.5" fill="#D6D1C8" opacity="0.85"/>
-        <circle cx="130" cy="48" r="2" fill="#D6D1C8" opacity="0.65"/>
-      </svg>
-
-      <!-- 夜晚亮灯台灯 -->
-      <svg class="lamp-svg lamp-svg-night" width="180" height="120" viewBox="0 0 180 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <ellipse cx="90" cy="108" rx="50" ry="8" fill="#84A7FF" opacity="0.18"/>
-        <ellipse cx="74" cy="56" rx="48" ry="36" fill="#FFD98C" opacity="0.28"/>
-        <ellipse cx="74" cy="56" rx="34" ry="24" fill="#FFE8B8" opacity="0.38"/>
-        <rect x="66" y="96" width="50" height="8" rx="4" fill="#B9C4DD"/>
-        <rect x="76" y="87" width="32" height="11" rx="5.5" fill="#CCD5E9"/>
-        <rect x="88" y="52" width="7" height="38" rx="3.5" fill="#D7DFF1"/>
-        <circle cx="91" cy="50" r="6" fill="#E1E8F6"/>
-        <path d="M91 49L65 30" stroke="#DCE4F6" stroke-width="7" stroke-linecap="round"/>
-        <circle cx="64" cy="30" r="6" fill="#E5ECFA"/>
-        <path d="M44 28C44 17.5 52.5 9 63 9H86C96.5 9 105 17.5 105 28V31H44V28Z" fill="#E8C374"/>
-        <path d="M49 31H100C96 42 86 50 74 50C62 50 53 42 49 31Z" fill="#FFE3A6"/>
-        <rect x="71" y="9" width="7" height="14" rx="3.5" fill="#D5A85B"/>
-        <circle cx="126" cy="24" r="3.5" fill="#E7EDF8"/>
-        <circle cx="138" cy="35" r="2.5" fill="#D8E4FF" opacity="0.9"/>
-        <circle cx="130" cy="48" r="2" fill="#D8E4FF" opacity="0.7"/>
-      </svg>
-    </div>
-
-    <div class="lamp-copy">
-      <span class="lamp-kicker">桌边的一盏灯</span>
-      <strong id="lamp-mode">夜晚模式</strong>
-      <span id="lamp-hint">点击进入白天</span>
-      <span id="lamp-state" class="lamp-state">留一盏灯，慢慢想。</span>
-    </div>
-  </button>
-</div>
-
-<script is:inline>
-  const STORAGE_KEY = "sun-theme";
-
-  function initThemeLamp() {
-    const root = document.documentElement;
-    const toggle = document.getElementById("theme-toggle");
-    const lampMode = document.getElementById("lamp-mode");
-    const lampHint = document.getElementById("lamp-hint");
-    const lampState = document.getElementById("lamp-state");
-
-    if (!toggle || !lampMode || !lampHint) return;
-
-    const applyTheme = (theme) => {
-      root.dataset.theme = theme;
-      localStorage.setItem(STORAGE_KEY, theme);
-
-      if (theme === "light") {
-        lampMode.textContent = "白天模式";
-        lampHint.textContent = "点击进入夜晚";
-
-        if (lampState) {
-          lampState.textContent = "让今天，从容开始。";
-        }
-      } else {
-        lampMode.textContent = "夜晚模式";
-        lampHint.textContent = "点击进入白天";
-
-        if (lampState) {
-          lampState.textContent = "留一盏灯，慢慢想。";
-        }
-      }
-    };
-
-    const savedTheme = localStorage.getItem(STORAGE_KEY);
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const initialTheme = savedTheme || (prefersDark ? "dark" : "light");
-
-    applyTheme(initialTheme);
-
-    toggle.addEventListener("click", () => {
-      const current = root.dataset.theme;
-      const nextTheme = current === "dark" ? "light" : "dark";
-      applyTheme(nextTheme);
-    });
+<button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换白天与夜晚主题">
+  <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path class="mode-day-only" d="M20.8 14a9 9 0 0 1-11-11A9 9 0 1 0 20.8 14ZM17 3v5m-2.5-2.5h5M21 10h.1"/>
+    <g class="mode-night-only">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+    </g>
+  </svg>
+</button>
+<script>
+  const root = document.documentElement;
+  const toggle = document.querySelector<HTMLButtonElement>("#theme-toggle")!;
+  function updateLabel() {
+    toggle.title = root.dataset.theme === "dark" ? "切换到白天模式" : "切换到夜晚模式";
+    toggle.setAttribute("aria-label", toggle.title);
   }
-
-  initThemeLamp();
+  updateLabel();
+  toggle.addEventListener("click", () => {
+    const theme = root.dataset.theme === "dark" ? "light" : "dark";
+    root.dataset.theme = theme;
+    updateLabel();
+    try { localStorage.setItem("sun-theme", theme); } catch { /* Storage can be disabled. */ }
+  });
 </script>

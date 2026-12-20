@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import { withBase } from "../utils/urls";
 import Navbar from "../components/Navbar.astro";
 
 const { title = "Sun's Lab & Life"} = Astro.props;
@@ -11,17 +12,18 @@ const { title = "Sun's Lab & Life"} = Astro.props;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
-<script is:inline>
-  (() => {
-    const STORAGE_KEY = "sun-theme";
-    const savedTheme = localStorage.getItem(STORAGE_KEY);
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const theme = savedTheme || (prefersDark ? "dark" : "light");
-    document.documentElement.dataset.theme = theme;
-  })();
-</script>  
-
-</head>
+    <link rel="icon" type="image/svg+xml" href={withBase() + "images/sunrise.svg"} />
+    <script is:inline>
+      (() => {
+        let theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        try {
+          const saved = localStorage.getItem("sun-theme");
+          if (saved === "light" || saved === "dark") theme = saved;
+        } catch { /* Use system preference if storage is disabled. */ }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+  </head>
 
   <body>
     <a class="skip-link" href="#main-content">跳到正文</a>
