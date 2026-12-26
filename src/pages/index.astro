@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import HeroSection from "../components/HeroSection.astro";
+import SelectedWorks from "../components/SelectedWorks.astro";
 import DeskPanel from "../components/DeskPanel.astro";
 import PathGrid from "../components/PathGrid.astro";
 import RecentUpdates from "../components/RecentUpdates.astro";
@@ -10,6 +11,7 @@ import "../styles/home.css";
 <BaseLayout title="Sun's Lab & Life">
   <HeroSection />
   <PathGrid />
+  <SelectedWorks />
   <div class="journal" id="updates">
     <div>
       <RecentUpdates />

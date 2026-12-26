@@ -14,15 +14,14 @@ const sortedNotes = notes.sort(
 const categories = [...new Set(sortedNotes.map((note) => note.data.category))];
 ---
 
-<BaseLayout title="Bioinformatics | Sun's Lab & Life">
+<BaseLayout title="数据与代码 | Sun's Lab & Life">
   <section class="page-hero">
-    <p class="eyebrow">Bioinformatics Workflow</p>
+    <p class="eyebrow">Data &amp; Code</p>
 
-    <h1>R & Bioinformatics Notes</h1>
+    <h1>数据与代码</h1>
 
     <p>
-      这里整理我的生信武器库：差异分析、ssGSEA、Spearman 相关分析、
-      可视化、debug 和可复用流程。
+      这里整理用 R 做生信分析时的笔记。我也在用模拟数据练习 Python，从核对每一行记录开始。
     </p>
   </section>
 
@@ -48,7 +47,7 @@ const categories = [...new Set(sortedNotes.map((note) => note.data.category))];
   <section class="bio-notes-section">
     <div class="section-heading">
       <p>Notes</p>
-      <h2>生信笔记</h2>
+      <h2>分析笔记</h2>
     </div>
 
     <div class="bio-note-list">

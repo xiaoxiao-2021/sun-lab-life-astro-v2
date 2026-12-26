@@ -1,4 +1,4 @@
-<button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换白天与夜晚主题">
+<button class="theme-toggle" id="theme-toggle" data-theme-switch type="button" aria-label="切换白天与夜晚主题">
   <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <path class="mode-day-only" d="M20.8 14a9 9 0 0 1-11-11A9 9 0 1 0 20.8 14ZM17 3v5m-2.5-2.5h5M21 10h.1"/>
     <g class="mode-night-only">
@@ -9,13 +9,15 @@
 </button>
 <script>
   const root = document.documentElement;
-  const toggle = document.querySelector<HTMLButtonElement>("#theme-toggle")!;
+  const toggles = document.querySelectorAll<HTMLButtonElement>("[data-theme-switch]");
   function updateLabel() {
-    toggle.title = root.dataset.theme === "dark" ? "切换到白天模式" : "切换到夜晚模式";
-    toggle.setAttribute("aria-label", toggle.title);
+    for (const toggle of toggles) {
+      toggle.title = root.dataset.theme === "dark" ? "切换到白天模式" : "切换到夜晚模式";
+      toggle.setAttribute("aria-label", toggle.title);
+    }
   }
   updateLabel();
-  toggle.addEventListener("click", () => {
+  for (const toggle of toggles) toggle.addEventListener("click", () => {
     const theme = root.dataset.theme === "dark" ? "light" : "dark";
     root.dataset.theme = theme;
     updateLabel();

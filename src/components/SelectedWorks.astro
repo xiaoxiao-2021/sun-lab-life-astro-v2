@@ -1,0 +1,68 @@
+---
+import { albums, photoUrl } from "../data/albums";
+import { withBase } from "../utils/urls";
+
+const album = albums.find(a => a.name === "香格里拉" && a.photos.length)
+  ?? albums.find(a => a.photos.length);
+const cover = album?.photos.find(p => p.thumb === album.cover) ?? album?.photos[0];
+---
+<section class="selected">
+  <div class="journal-heading">
+    <svg aria-hidden="true" width="26" height="26" viewBox="0 0 30 30" fill="currentColor">
+      <path d="m15 1 3.7 9.6L29 11l-8 6.8L23.6 28 15 22.1 6.4 28 9 17.8 1 11l10.3-.4Z"/>
+    </svg>
+    <h2>精选作品</h2><span>Selected Works</span>
+  </div>
+  <div class="features">
+    <a href={withBase("projects")}>
+      <div class="graph">
+        <svg viewBox="0 0 140 124" aria-hidden="true">
+          <g transform="rotate(-7 70 62)">
+            <rect x="18" y="19" width="106" height="90" rx="6" fill="#6896ae" opacity=".3"/>
+            <rect x="16" y="14" width="106" height="90" rx="6" fill="#fffdf4" stroke="#a1b7be"/>
+            <path d="M28 27h31m4 0h9" stroke="#83a9b8" stroke-width="3" stroke-linecap="round"/>
+            <path d="M31 37v53h78M31 72h78M31 55h78M50 37v53M69 37v53M88 37v53" stroke="#c7d7d9" fill="none"/>
+            <path d="m34 86 72-42" stroke="#4d8e9d" stroke-width="1.6" stroke-dasharray="4 2"/>
+            <g fill="#3c819d">
+              {[1,3,2,4,6,5,8,7].map((y, i) => <circle cx={38+i*9} cy={90-y*6} r="3"/>)}
+            </g>
+          </g>
+          <circle cx="109" cy="91" r="17" fill="#346d91"/>
+          <text x="109" y="98" fill="white" font-family="Georgia" font-style="italic" font-size="24" text-anchor="middle">ρ</text>
+        </svg>
+      </div>
+      <div class="blurb">
+        <span>R · Data</span>
+        <h3>Spearman Workflow</h3>
+        <p>从样本匹配到结果解读，试试配对顺序对相关系数的影响。</p>
+      </div>
+    </a>
+    {album && cover && (
+      <a href={withBase(`photography/${album.id}`)}>
+        <img src={photoUrl(cover.thumb)} alt={cover.alt} width={cover.width} height={cover.height} loading="lazy"/>
+        <div class="blurb">
+          <span>Photography</span>
+          <h3>{album.name}</h3>
+          <p>{album.description || `${album.photos.length} 张照片`}</p>
+        </div>
+      </a>
+    )}
+  </div>
+</section>
+<style>
+  .selected { margin-top: 40px; }
+  .features { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); }
+  .features a {
+    display: grid; grid-template-columns: 31% 1fr; background: var(--card-bg);
+    border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+    transition: transform .2s;
+  }
+  .features a:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+  .graph { display: grid; place-items: center; background: color-mix(in srgb, #79b1d5 18%, var(--card-bg)); }
+  .graph svg { width: 94%; max-width: 152px; }
+  img { width: 100%; height: 100%; object-fit: cover; }
+  .blurb { padding: clamp(14px, 2vw, 23px); align-self: center; }
+  .blurb span { font-size: 11px; font-weight: 600; color: var(--accent); letter-spacing: .13em; text-transform: uppercase; }
+  h3 { font: bold clamp(18px, 2vw, 24px)/1.25 var(--serif); margin: 5px 0; }
+  p { color: var(--text-muted); margin: 0; font-size: 14px; }
+</style>

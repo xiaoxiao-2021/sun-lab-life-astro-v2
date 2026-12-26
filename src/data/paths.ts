@@ -2,12 +2,12 @@ export const paths = [
   {
     href: "research",
     title: "科研手记",
-    desc: "读巨噬细胞与免疫微环境的文献，记下问题和思考。",
+    desc: "从免疫微环境到肝纤维化，记下实验和阅读中的问题。",
   },
   {
     href: "bioinformatics",
-    title: "生信工作流",
-    desc: "整理 R 语言笔记，分享差异分析与相关性分析流程。",
+    title: "数据与代码",
+    desc: "整理 R 生信笔记，练习用 Python 读懂临床数据。",
   },
   {
     href: "photography",
@@ -16,7 +16,7 @@ export const paths = [
   },
   {
     href: "learning",
-    title: "学习轨迹",
-    desc: "从日语、英语到前端开发，慢慢找到自己的学习节奏。",
+    title: "生活随笔",
+    desc: "记下学语言、搭网站和走路时想到的小事。",
   },
 ];

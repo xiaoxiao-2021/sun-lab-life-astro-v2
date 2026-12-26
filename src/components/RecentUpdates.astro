@@ -1,8 +1,19 @@
 ---
 import { withBase } from "../utils/urls";
 
-import { updates } from "../data/updates";
+import { getCollection } from "astro:content";
+import { updates as siteNews } from "../data/updates";
 
+const notes = await getCollection("bioinformatics", ({ data }) => !data.draft);
+const updates = [
+  ...siteNews,
+  ...notes.map(({ id, data }) => ({
+    date: (data.updated ?? data.date).toISOString().slice(0, 10),
+    tag: "数据",
+    href: `bioinformatics/${id}`,
+    text: data.title,
+  })),
+].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
 ---
 
 <section class="updates-section">
@@ -19,7 +30,7 @@ import { updates } from "../data/updates";
 
           <div class="timeline-content">
             <div class="timeline-meta">
-              <span>{item.date}</span>
+              <time datetime={item.date}>{item.date}</time>
               <em>{item.tag}</em>
             </div>
 

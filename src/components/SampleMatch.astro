@@ -1,0 +1,88 @@
+---
+// Synthetic, untied ranks. Only the row order of the second table changes.
+const bRanks = [1, 3, 2, 4, 6, 5, 8, 7];
+const samples = bRanks.map((b, index) => ({ id: `S0${index + 1}`, a: index + 1, b }));
+const originalOrder = [6, 1, 7, 2, 5, 3, 8, 4].map(id => samples[id - 1]);
+const n = samples.length;
+const position = (rank: number) => `${rank / (n + 0.5) * 100}%`;
+
+const examples = [samples, originalOrder].map(rows => {
+  const sum = rows.reduce((total, row, i) => total + (samples[i].a - row.b) ** 2, 0);
+  const rho = 1 - (6 * sum) / (n * (n ** 2 - 1));
+  const wrong = rows.filter((row, i) => row.id !== samples[i].id).length;
+  return {
+    rows,
+    rho: rho.toFixed(2),
+    note: wrong ? `有 ${wrong} 对编号不同，这个相关系数不能用。` : "编号全部对应，两个指标的排序相近。",
+  };
+});
+---
+<div class="illustrate">
+  <div class="sheet-top">
+    <b>{n} 个模拟样本</b>
+    <output aria-live="polite">ρ = {examples[0].rho}</output>
+  </div>
+  <div class="plot-box" role="img" aria-label="模拟样本的秩散点图，详细数值见示例数据">
+    <div class="plot-y">指标 B 的秩</div>
+    <div class="plot-area" style={{ "--tick-spacing": position(2) }}>
+      {[2, 4, 6, 8].map(rank => (
+        <>
+          <span class="axisX" style={{ left: position(rank) }}>{rank}</span>
+          <span class="axisY" style={{ bottom: position(rank) }}>{rank}</span>
+        </>
+      ))}
+      {samples.map(row => <i style={{ left: position(row.a), bottom: position(row.b) }}></i>)}
+    </div>
+    <div class="plot-x">指标 A 的秩</div>
+  </div>
+  <div class="choose-pair" role="group" aria-label="比较两种样本匹配方式" hidden>
+    <button type="button" aria-pressed="true">按编号匹配</button>
+    <button type="button" aria-pressed="false">按原行序配对</button>
+  </div>
+  <p class="insight" aria-live="polite">{examples[0].note}</p>
+</div>
+<section id="pairs">
+  <h3>相同的数值，两种配对方式</h3>
+  <p>表 A 按编号排列，表 B 的行序打乱了。切换配对方式，看看表 B 中的同一个数值会和谁配成一对。</p>
+  <table>
+    <thead><tr><th>表 A 编号</th><th>A 的秩</th><th>表 B 编号</th><th>B 的秩</th></tr></thead>
+    {examples.map(({ rows, rho, note }, index) => (
+      <tbody data-rho={rho} data-note={note} hidden={index !== 0}>
+        {rows.map((row, i) => (
+          <tr class:list={{ wrong: samples[i].id !== row.id }} data-height={position(row.b)}>
+            <td>{samples[i].id}</td><td>{samples[i].a}</td><td>{row.id}</td><td>{row.b}</td>
+          </tr>
+        ))}
+      </tbody>
+    ))}
+  </table>
+</section>
+<script>
+  const graph = document.querySelector<HTMLElement>(".illustrate")!;
+  const table = document.querySelector<HTMLElement>("#pairs")!;
+  const peek = document.querySelector<HTMLButtonElement>(".peek")!;
+  const selectors = graph.querySelectorAll("button");
+  const dots = graph.querySelectorAll<HTMLElement>(".plot-area i");
+  const groups = table.querySelectorAll("tbody");
+
+  function select(index: number) {
+    const group = groups[index];
+    groups.forEach((body, i) => { body.hidden = index !== i; });
+    selectors.forEach((button, i) => button.setAttribute("aria-pressed", String(index === i)));
+    dots.forEach((dot, i) => { dot.style.bottom = group.rows[i].dataset.height!; });
+    graph.classList.toggle("mismatch", index !== 0);
+    graph.querySelector("output")!.textContent = `ρ = ${group.dataset.rho}`;
+    graph.querySelector(".insight")!.textContent = group.dataset.note!;
+  }
+
+  selectors.forEach((button, i) => button.addEventListener("click", () => select(i)));
+  graph.querySelector<HTMLElement>(".choose-pair")!.hidden = false;
+  table.hidden = true;
+  peek.hidden = false;
+  peek.addEventListener("click", () => {
+    table.hidden = !table.hidden;
+    peek.setAttribute("aria-expanded", String(!table.hidden));
+    peek.textContent = table.hidden ? "查看示例数据" : "收起示例数据";
+    if (!table.hidden) table.scrollIntoView({ block: "nearest", behavior: "instant" });
+  });
+</script>
