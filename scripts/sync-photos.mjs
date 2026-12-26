@@ -63,6 +63,7 @@ export async function syncPhotos(root) {
         const title = basename(file.name, extname(file.name));
         const detail = meta.photos?.[file.name] || {};
         const photo = { hash: digest, thumb: asset.thumb, large: asset.large, width: asset.width, height: asset.height, source, title: detail.title || existing?.title || title, alt: detail.alt || existing?.alt || `${album.name} · ${title}` };
+        if (typeof detail.note === 'string') photo.note = detail.note.trim();
         photo.sources = [...new Set([...(existing?.sources || [existing?.source]), source].filter(Boolean))];
         if (existing) Object.assign(existing, photo); else album.photos.push(photo);
       }

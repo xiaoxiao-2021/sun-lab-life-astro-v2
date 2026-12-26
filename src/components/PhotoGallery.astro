@@ -1,17 +1,19 @@
 ---
-import { photoUrl } from '../data/albums';
-interface Props { photos: {thumb:string;large:string;title:string;alt:string;width:number;height:number}[]; }
+import { photoUrl, type Photo } from '../data/albums';
+interface Props { photos: Photo[]; }
 const { photos } = Astro.props;
 ---
-  <section class="gallery-section" aria-labelledby="gallery-heading">
-    <div class="gallery-heading"><h2 id="gallery-heading">光影记录</h2><span>{photos.length} 张照片 · 点击查看大图</span></div>
+  <section aria-label="相册作品">
     <div class="photo-grid" style={`--photo-columns: ${Math.max(1, Math.min(3, photos.length))}`}>
       {photos.map((photo) => (
         <figure>
           <a class="photo-link" href={photoUrl(photo.large)} data-title={photo.title} aria-label={`放大查看：${photo.title}`}>
             <img src={photoUrl(photo.thumb)} alt={photo.alt} width={photo.width} height={photo.height} loading="lazy" decoding="async" />
           </a>
-          <figcaption>{photo.title}</figcaption>
+          <figcaption>
+            <strong>{photo.title}</strong>
+            {photo.note && <p>{photo.note}</p>}
+          </figcaption>
         </figure>
       ))}
     </div>
@@ -78,10 +80,6 @@ const { photos } = Astro.props;
   }
 </script>
 <style>
-  .gallery-section { margin-top: 32px; }
-  .gallery-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
-  .gallery-heading h2 { font-size: 23px; margin: 0; }
-  .gallery-heading span { font-size: 12px; color: var(--text-muted); }
   .photo-grid { display: grid; grid-template-columns: repeat(var(--photo-columns, 3), minmax(0, 1fr)); gap: 24px; align-items: start; }
   figure { margin: 0; padding: 12px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; }
   .photo-link { display: block; border-radius: 8px; overflow: hidden; cursor: zoom-in; }
@@ -90,7 +88,9 @@ const { photos } = Astro.props;
   figure { box-shadow: var(--shadow); transition: border-color .2s; }
   figure:focus-within { border-color: var(--accent); }
   @media (hover: hover) { figure:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); } .photo-link:hover img { transform: scale(1.025); } }
-  figcaption { padding: 16px 4px 4px; color: var(--text-muted); font-size: 12px; letter-spacing: .06em; }
+  figcaption { padding: 14px 4px 4px; }
+  figcaption strong { font-size: 16px; font-weight: 600; }
+  figcaption p { margin: 4px 0 0; color: var(--text-muted); font-size: 14px; line-height: 1.7; }
   .photo-viewer { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 64px 24px 24px; border: 0; background: rgba(10, 14, 18, .96); color: white; }
   .photo-viewer[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; }
   .photo-viewer::backdrop { background: #0a0e12; }
@@ -100,5 +100,5 @@ const { photos } = Astro.props;
   .viewer-controls button { width:44px; height:44px; border:1px solid #737a82; border-radius:50%; background:transparent; color:white; cursor:pointer; }
   .viewer-image { touch-action:pan-y pinch-zoom; }
   .viewer-caption { font-size:14px; margin:0; }
-  @media (max-width: 700px) { .photo-grid { grid-template-columns: 1fr; gap: 20px; } .gallery-heading { align-items: start; flex-direction: column; gap: 8px; } }
+  @media (max-width: 700px) { .photo-grid { grid-template-columns: 1fr; gap: 20px; } }
 </style>

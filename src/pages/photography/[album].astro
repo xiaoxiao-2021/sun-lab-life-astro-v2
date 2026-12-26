@@ -1,22 +1,26 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PhotoGallery from '../../components/PhotoGallery.astro';
-import { albums, photoUrl } from '../../data/albums';
+import { albums } from '../../data/albums';
 import { withBase } from '../../utils/urls';
-export function getStaticPaths() { return albums.map(album => ({params:{album:album.id},props:{album}})); }
+
+export function getStaticPaths() {
+  return albums.map(album => ({ params: { album: album.id }, props: { album } }));
+}
 const { album } = Astro.props;
 ---
 <BaseLayout title={`${album.name} · 摄影日记 | Sun's Lab & Life`}>
-  <a class="album-back" href={withBase('photography')}>← 返回旅行地图</a>
-  <section class="page-hero album-hero">
-    {album.cover && <img class="album-backdrop" src={photoUrl(album.cover)} alt="" aria-hidden="true" />}
-    <div class="album-heading"><p class="eyebrow">A Place to Remember</p><h1>{album.name}</h1><p>{album.description || '把路过的风景，留成可以重温的片刻。'}</p><span>{album.photos.length} 张照片</span></div>
-  </section>
+  <a class="album-back" href={withBase('photography') + '#travel-map'}>← 返回旅行地图</a>
+  <header class="album-intro">
+    <h1>{album.name}</h1>
+    {album.description && <p>{album.description}</p>}
+  </header>
   <PhotoGallery photos={album.photos} />
 </BaseLayout>
 <style>
-.album-back{display:inline-block;font-size:13px;color:var(--text-muted);margin-bottom:22px}
-.album-hero{position:relative;isolation:isolate;overflow:hidden;min-height:250px;display:flex;align-items:center}
-.album-backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.13;z-index:-1;filter:saturate(.6)}
-.album-heading>p:not(.eyebrow){color:var(--text-muted);margin:16px 0;font-size:14px}.album-heading>span{color:var(--accent);font-size:12px}
+  .album-back { display: inline-block; color: var(--text-muted); font-size: 13px; }
+  .album-back:hover { text-decoration: underline; }
+  .album-intro { margin: 12px 0 20px; }
+  .album-intro h1 { font: 500 clamp(28px, 4vw, 44px)/1.2 Georgia, "Songti SC", "SimSun", serif; }
+  .album-intro p { margin: 8px 0 0; font-size: 14px; color: var(--text-muted); }
 </style>
